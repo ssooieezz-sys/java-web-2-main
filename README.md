@@ -103,3 +103,17 @@
 <img src="image-28.png" width="45%" alt="3 화면">
 </div>
 <br>
+
+## 12주차 WebSocket 실시간 알림 완료
+실습1: WebSocket 연결 및 실시간 연결 상태 표시하기  
+실습2: 신청·취소가 확정되면 남은 자리를 실시간으로 갱신하기  
+실습3: 신청·취소·댓글 알림을 모집글 작성자에게 보내기
+<div align="center">
+<img src="image-29.png" width="45%" alt="1 화면">
+<img src="image-30.png" width="45%" alt="2 화면">
+<img src="image-31.png" width="45%" alt="3 화면">
+<img src="image-32.png" width="45%" alt="3 화면">
+<img src="image-33.png" width="45%" alt="3 화면">
+<img src="image-34.png" width="45%" alt="3 화면">
+</div>
+<br>

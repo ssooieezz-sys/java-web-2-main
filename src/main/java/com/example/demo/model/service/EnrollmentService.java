@@ -15,6 +15,9 @@ import com.example.demo.model.domain.Post;
 import com.example.demo.model.repository.EnrollmentRepository;
 import com.example.demo.model.repository.MemberRepository;
 import com.example.demo.model.repository.PostRepository;
+import com.example.demo.model.dto.Notification;
+import com.example.demo.model.dto.SeatMessage;
+import org.springframework.context.ApplicationEventPublisher;
 
 @Service // [11주차] 단계 4 : 신청 서비스
 public class EnrollmentService {
@@ -24,6 +27,8 @@ public class EnrollmentService {
     private PostRepository postRepository;
     @Autowired
     private MemberRepository memberRepository;
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     // 내 신청 내역
     public List<Enrollment> findMine(String username) {
@@ -54,6 +59,8 @@ public class EnrollmentService {
             enrollmentRepository.save(enrollment); // ① INSERT 신청 내역
             post.setAppliedCount(post.getAppliedCount() + 1);
             postRepository.save(post); // ② UPDATE 신청 인원 + 1 (남은 자리 - 1)
+            publishUpdate(post, member,
+                "에 신청했습니다. (" + post.getAppliedCount() + "/" + post.getCapacity() + ")");
         }
         return postIds.size();
     }
@@ -73,5 +80,15 @@ public class EnrollmentService {
         post.setAppliedCount(post.getAppliedCount() - 1); // save() 없이 변경 감지로 UPDATE
 
         enrollmentRepository.delete(enrollment); // DELETE 신청 내역
+        publishUpdate(post, enrollment.getMember(), " 신청을 취소했습니다.");
+    }
+    private void publishUpdate(Post post, Member actor, String action) {
+        eventPublisher.publishEvent(SeatMessage.from(post));
+
+        String writer = post.getAuthor().getUsername();
+        if (!writer.equals(actor.getUsername())) {
+            eventPublisher.publishEvent(new Notification(
+                    writer, actor.getName() + "님이 '" + post.getTitle() + "'" + action, post.getId()));
+        }
     }
 }
