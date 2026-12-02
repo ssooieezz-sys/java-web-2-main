@@ -1,9 +1,12 @@
 package com.example.demo.model.service;
 
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.TreeSet;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -43,9 +46,13 @@ public class EnrollmentService {
         }
         Member member = memberRepository.findByUsername(username)
             .orElseThrow(() -> new IllegalStateException("회원이 존재하지 않습니다."));
-        for (Long postId : postIds) {
-            Post post = postRepository.findById(postId)
+        var orderedPostIds = new TreeSet<>(postIds);
+        for (Long postId : orderedPostIds) {
+            Post post = postRepository.findByIdForUpdate(postId)
                 .orElseThrow(() -> new IllegalStateException("삭제된 모집글이 바구니에 있습니다."));
+            if (!post.isRecruit()) {
+                throw new IllegalStateException("모집글이 아닙니다 : " + post.getTitle());
+            }
             if (enrollmentRepository.existsByMemberAndPost(member, post)) {
                 throw new IllegalStateException("이미 신청한 모집글입니다 : " + post.getTitle());
             }
@@ -56,13 +63,21 @@ public class EnrollmentService {
             enrollment.setMember(member);
             enrollment.setPost(post);
             enrollment.setCreatedAt(LocalDateTime.now());
-            enrollmentRepository.save(enrollment); // ① INSERT 신청 내역
+            try {
+                enrollmentRepository.saveAndFlush(enrollment);
+            } catch (DataIntegrityViolationException e) {
+                if (e.getMostSpecificCause() instanceof SQLException sql
+                        && (sql.getErrorCode() == 1062 || "23505".equals(sql.getSQLState()))) {
+                    throw new IllegalStateException("이미 신청한 모집글입니다 : " + post.getTitle(), e);
+                }
+                throw e;
+            }
             post.setAppliedCount(post.getAppliedCount() + 1);
             postRepository.save(post); // ② UPDATE 신청 인원 + 1 (남은 자리 - 1)
             publishUpdate(post, member,
                 "에 신청했습니다. (" + post.getAppliedCount() + "/" + post.getCapacity() + ")");
         }
-        return postIds.size();
+        return orderedPostIds.size();
     }
 
     // [11주차] 연습 ① : 신청 취소 (본인 것만, 한 트랜잭션, 변경 감지)

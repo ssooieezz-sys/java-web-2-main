@@ -1,7 +1,10 @@
 package com.example.demo.model.repository;
 
 import java.util.List; // 1. List 임포트 추가
+import java.util.Optional;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,4 +28,8 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     Page<Post> searchByAuthor(@Param("keyword") String keyword, Pageable pageable);
 
     boolean existsByAuthor(Member author); // 이 회원이 쓴 글이 있는지
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Post p WHERE p.id = :id")
+    Optional<Post> findByIdForUpdate(@Param("id") Long id);
 }

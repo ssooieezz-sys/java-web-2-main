@@ -117,3 +117,16 @@
 <img src="image-34.png" width="45%" alt="3 화면">
 </div>
 <br>
+
+## 13주차 동시성 제어 + 선착순 신청 완료
+실습1: 신청 API를 만들고 Postman에서 신청 응답 확인하기<br>
+실습2: 비관적 잠금과 번호순 처리로 동시 신청 제어하기<br>
+실습3: UNIQUE 제약으로 같은 회원의 중복 신청 막기
+<div align="center">
+<img src="image-35.png" width="45%" alt="Postman에서 첫 신청 성공">
+<img src="image-36.png" width="45%" alt="잠금 적용 전 E 모집글에 30건 동시 신청">
+<img src="image-37.png" width="45%" alt="비관적 잠금 적용 후 E 모집글 정원 5명 유지">
+<img src="image-38.png" width="45%" alt="UNIQUE 제약으로 같은 회원의 중복 신청 4건 거절">
+<img src="image-39.png" width="45%" alt="잠금 순서를 통일한 후 F와 G의 동시 신청 30건 성공">
+</div>
+<br>
